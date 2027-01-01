@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OG-Prep</title>
+<meta name="description" content="Practise for the GMAT: timed sections, full mocks, an error log, and deadlines for top business schools.">
+<meta property="og:title" content="OG-Prep"><meta property="og:description" content="Practise for the GMAT: timed sections, full mocks, an error log, and deadlines for top business schools."><meta property="og:type" content="website">
+<meta name="theme-color" content="#eaf3ec">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230a6b48'/%3E%3Cpath d='M32 10a22 22 0 0 0 0 44z' fill='%23eaf3ec'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23eaf3ec' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preload" href="ui/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ui/portal.css">
+<script src="ui/site.js"></script>
+<script src="ui/portal.js"></script>
+</head>
+<body>
+
+<div id="titlebar">
+  <a class="brand" href="#" id="brand"><i class="bub r"></i>OG-Prep</a>
+  <div class="tools">
+    <button class="txtbtn" id="bb-guide">Guide</button>
+    <button class="icon" id="theme"><i></i></button>
+    <details class="menu"><summary class="icon" aria-label="More"><i></i></summary><div>
+      <button id="bb-export">Back up my progress</button><button id="bb-import">Restore a backup</button></div></details>
+  </div></div>
+<div id="sectionbar"><span id="sb-title">Home</span><span id="sb-qcount"></span><span id="sb-qtimer" class="hidden"></span><span id="sb-timer" class="hidden">45:00</span></div>
+
+<main id="content">
+
+<!-- ══════════ HOME ══════════ -->
+<section id="v-home">
+  <h1 class="home-h">What do you want to practise?</h1>
+  <div class="grid" id="home-cards"></div>
+  <div id="hero">
+    <canvas id="wall" role="img"></canvas>
+    <div class="hero-txt"><h2 id="hero-h"></h2><p id="hero-p"></p>
+      <div class="hero-cta"><button class="btn hidden" id="hero-drill"></button></div></div>
+    <div class="hero-key"><span><i class="bub r"></i>Right</span><span><i class="bub w"></i>Wrong</span><span><i class="bub"></i>Not tried</span></div>
+  </div>
+  <div class="vgrid" id="home-lower">
+    <div class="card c8">
+      <h3>Recent quizzes</h3>
+      <div class="tscroll"><table class="tbl" id="home-recent"><thead><tr><th>When</th><th>Section</th><th>Score</th><th>Accuracy</th><th>Time</th><th data-nosort>Sheet</th></tr></thead><tbody></tbody></table></div>
+      <div class="mini" id="home-norecent">No quizzes yet. Your first one will show up here, bubble by bubble.</div>
+    </div>
+    <div class="card c4">
+      <h3>Weak and strong topics</h3>
+      <div id="home-weak"><p class="mini">Answer at least four questions on a topic and it will be ranked here.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SETUP ══════════ -->
+<section id="v-setup" class="hidden">
+  <h2 class="vtitle">New quiz</h2>
+  <div class="setup"><div>
+    <div class="fgrp"><div class="lab">Section</div><div class="seg" id="su-secs"></div></div>
+    <div class="fgrp"><div class="lab">Question types</div><div id="su-types"></div></div>
+    <div class="fgrp"><div class="lab">Difficulty</div><div id="su-diffs"></div></div>
+    <div class="fgrp" id="su-books-grp"><div class="lab">Source book</div><div id="su-books"></div></div>
+    <div class="fgrp"><div class="lab">Topics <span class="mini">leave all off to include every topic</span></div>
+      <div id="su-concepts" ></div></div>
+    <div class="fgrp"><div class="lab">Your history with each question</div><div id="su-status"></div></div>
+    </div>
+    <aside class="ticket">
+      <span id="setup-pool" aria-live="polite">0</span><span class="mini">questions match</span>
+      <div class="numrow"><label>Questions<input type="number" id="su-count" min="1" max="60"></label>
+      <label>Minutes<input type="number" id="su-mins" min="5" max="120" value="45"></label></div>
+      <button type="button" class="pill" id="su-unseen"><i class="bub"></i>Unseen questions first</button>
+      <button class="btn" id="su-begin">Begin section</button>
+    </aside>
+  </div>
+</section>
+
+<!-- ══════════ EXAM ══════════ -->
+<section id="v-exam" class="hidden">
+  <div id="ex-head">
+    <span class="qnum" id="ex-qnum">Question 1 of 21</span>
+    <span class="chip" id="ex-type"></span><span class="chip" id="ex-diff"></span><span class="chip" id="ex-book"></span>
+    <span style="flex:1"></span>
+    <button id="ex-flag" title="Flag for review (F)">⚑ <span>Flag</span></button>
+  </div>
+  <div id="ex-split"><div id="ex-stim" class="pass hidden" tabindex="0" aria-label="Passage"></div>
+    <div id="ex-main">
+      <div class="qtext" id="ex-q"></div>
+      <div class="opts" id="ex-opts"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ REVIEW ══════════ -->
+<section id="v-review" class="hidden">
+  <h2 class="vtitle">Section Review</h2>
+  <div class="mini" id="rev-note"></div>
+  <div class="rev-grid" id="rev-grid"></div>
+</section>
+
+<!-- ══════════ RESULTS ══════════ -->
+<section id="v-results" class="hidden">
+  <h2 class="vtitle" id="res-title">Results</h2>
+  <div class="res-hero">
+    <div><div class="big" id="res-score">0/21</div>
+      <div id="res-top">
+        <div><div class="big" id="res-acc">0%</div><div class="mini" id="res-score-sub">correct</div></div>
+        <div><div class="big" id="res-time">0:00</div><div class="mini">time used</div></div>
+        <div><div class="big" id="res-avg">0:00</div><div class="mini">per question</div></div>
+        <div><div class="big" id="res-skipped">0</div><div class="mini">skipped</div></div>
+      </div>
+      <div class="res-act"><button class="btn" id="res-share">Share this result</button><button class="btn ghost hidden" id="res-retry">Attempt the skipped ones</button></div>
+    </div>
+    <div id="res-sheet"></div>
+  </div>
+  <div class="card"><h3>Pace, question by question</h3><p class="mini" id="pace-note" style="margin-bottom:18px"></p><div id="pace"></div></div>
+  <div id="res-selfgrade-note" class="selfnote hidden">Some Two-Part Analysis questions need self-marking below — click a row, check the official answer, then mark ✓ or ✗.</div>
+  <div id="res-cols">
+    <div class="card"><h3>By difficulty</h3><div id="res-bydiff"></div>
+      <h3 style="margin-top:30px">By type</h3><div id="res-bytype"></div></div>
+    <div class="card"><h3>Slowest questions</h3><div id="res-slow"></div></div>
+  </div>
+  <div class="card"><h3>All questions</h3>
+    <div class="filters" style="margin-top:2px">
+      <select id="res-fresult" data-fkey="result"><option value="">All results</option><option value="correct">Correct</option><option value="wrong">Wrong</option><option value="skipped">Skipped</option><option value="self">Self-mark</option></select>
+      <select id="res-ftype" data-fkey="type"><option value="">All types</option></select>
+      <label class="mini colchk"><input type="checkbox" id="res-col-ans"> Show your answer</label>
+      <label class="mini colchk"><input type="checkbox" id="res-col-correct"> Show correct answer</label>
+      <span style="flex:1"></span><span class="mini" id="res-fcount"></span>
+    </div>
+    <div class="tscroll"><table class="tbl hide-ans hide-correct" id="res-table"><thead><tr>
+      <th>#</th><th>ID</th><th>Source</th><th>Type</th><th>Difficulty</th><th>Your answer</th><th>Correct</th><th>Result</th><th>Time</th><th data-nosort></th>
+    </tr></thead><tbody></tbody></table></div></div>
+</section>
+
+<!-- ══════════ ERROR LOG ══════════ -->
+<section id="v-errors" class="hidden">
+  <h2 class="vtitle">Errors</h2>
+  <div class="tabs" id="el-tabs" role="group" aria-label="Section"></div>
+  <div class="filters">
+    <select id="el-type"><option value="">All types</option></select>
+    <select id="el-diff"><option value="">All difficulty</option><option>easy</option><option>medium</option><option>hard</option></select>
+    <select id="el-state"><option value="">Open + fixed</option><option value="open">Still open</option><option value="fixed">Fixed</option></select>
+    <select id="el-miss" title="How many times you have answered this question wrong"><option value="">Any misses</option><option value="=1">Missed once only</option><option value="2">Missed 2+ times</option><option value="3">Missed 3+ times</option><option value="4">Missed 4+ times</option><option value="5">Missed 5+ times</option></select>
+    <label class="mini colchk"><input type="checkbox" id="el-col-yc"> Show your → correct</label>
+    <span style="flex:1"></span>
+    <button class="pill hidden" id="el-quiz" title="Start a quiz on exactly the questions listed below">Quiz these questions</button>
+    <span class="mini" id="el-count"></span>
+  </div>
+  <div class="card an3-sec" id="el-break-card">
+    <h3>Where the errors are <span class="an3-chev">▾</span></h3>
+    <div id="el-break"></div>
+  </div>
+  <div class="card">
+  <div class="tscroll"><table class="tbl hide-yc" id="el-table"><thead><tr>
+    <th>Question</th><th>Source</th><th>Type</th><th>Difficulty</th><th>Topic</th><th>Missed</th><th>Your→Correct</th><th>Attempts</th><th>Status</th><th data-nosort>Note</th><th data-nosort>Reviewed</th>
+  </tr></thead><tbody></tbody></table></div>
+  <div class="mini" id="el-empty" style="padding:10px 4px">No mistakes logged yet. Errors from every quiz land here automatically.</div>
+  </div>
+</section>
+
+<!-- ══════════ ANALYTICS (v3 — D3 studio; 12-col grid, F-pattern: hero band → wide trend → detail pairs) ══════════ -->
+<section id="v-analytics" class="hidden">
+  <h2 class="vtitle">Analytics</h2>
+  <div class="tabs" id="an-tabs" role="group" aria-label="Section"></div>
+  <div class="vgrid">
+    <div class="card c12 an3-band">
+      <div class="an3-donut-wrap">
+        <div class="an3-donut" id="an3-donut"></div>
+        <div class="an3-ring-center"><div class="kpi-num" id="an3-cov">—</div>
+          <div class="kpi-lbl">bank covered</div><div class="kpi-sub" id="an3-cov-sub"></div></div>
+      </div>
+      <div id="an3-kpis"></div>
+    </div>
+    <div class="card c6 an3-sec"><h3>Accuracy by difficulty <span class="an3-chev">▾</span></h3>
+      <div id="an3-heat" class="an3-chart"></div></div>
+    <div class="card c6 an3-sec"><h3>Time on right and wrong answers <span class="an3-chev">▾</span></h3>
+      <div id="an3-dumbbell" class="an3-chart"></div></div>
+    <div class="card c6 an3-sec"><h3>Weakest topics <span class="an3-chev">▾</span></h3>
+      <div id="an3-topics" class="an3-chart"></div></div>
+    <div class="card c6 an3-sec"><h3>Slowest topics <span class="an3-chev">▾</span></h3>
+      <div id="an3-slow" class="an3-chart"></div></div>
+    <div class="card c12 an3-sec"><h3>Questions you have left <span class="an3-chev">▾</span></h3>
+      <div class="mini" style="margin-bottom:10px">Bigger tiles mean more questions left. Below: how many 45-minute sessions each book still needs.</div>
+      <div id="an3-map" class="an3-chart"></div><div id="an3-chips"></div></div>
+  </div>
+</section>
+
+<!-- ══════════ HISTORY ══════════ -->
+<section id="v-history" class="hidden">
+  <h2 class="vtitle">History</h2>
+  <div class="tabs" id="hist-tabs" role="group" aria-label="Section"></div>
+  <div class="filters">
+    <span style="flex:1"></span><span class="mini" id="hist-count"></span>
+  </div>
+  <div class="card">
+    <div class="tscroll"><table class="tbl" id="hist-table"><thead><tr>
+      <th>When</th><th>Section</th><th>Score</th><th>Accuracy</th><th>Skipped</th><th>Time</th><th data-nosort>Sheet</th>
+    </tr></thead><tbody></tbody></table></div>
+    <div class="mini" id="hist-empty" style="padding:10px 4px">No quizzes yet — every attempt lands here with its full report.</div>
+  </div>
+</section>
+
+<!-- ══════════ ASK THE PORTAL (AI assistant with full access to your attempt data) ══════════ -->
+<section id="v-ask" class="hidden">
+  <h2 class="vtitle">Ask about your practice</h2>
+  <div id="ask-keyrow" class="hidden">
+    <span class="mini" style="flex-basis:100%"><b>Ask here:</b> add your own Anthropic API key. It is saved only in this browser and sent only to Anthropic, who charge you for what you use. Do not add it on a shared computer.</span>
+    <input id="ask-key" type="password" placeholder="sk-ant-…" autocomplete="off">
+    <button class="btn" id="ask-key-save">Save key</button>
+  </div>
+  <div id="ask-file"><span class="mini"><b>No key?</b> Download your progress and give the file to any AI you like.</span>
+    <button class="btn ghost" id="ask-dl">Download my progress</button><button class="btn ghost hidden" id="ask-key-del">Remove my key</button></div>
+  <div id="ask-wrap">
+   <aside id="ask-side">
+     <button id="ask-new">New chat</button>
+     <div id="ask-list"></div>
+   </aside>
+   <div id="ask-main">
+    <div id="ask-log"></div>
+    <div id="ask-chips">
+      <button class="ask-chip">Which questions did I take more than 3 minutes on?</button>
+      <button class="ask-chip">Which topics do I get wrong most (by count)?</button>
+      <button class="ask-chip">Which topics am I weak in for hard Quant?</button>
+      <button class="ask-chip">Am I slower on the questions I get wrong?</button>
+      <button class="ask-chip">What should I drill next?</button>
+    </div>
+    <div id="ask-bar">
+      <textarea id="ask-in" placeholder="Ask anything about your practice — timings, weak topics, accuracy by difficulty…" rows="1"></textarea>
+      <button class="btn" id="ask-send">Ask</button>
+    </div>
+   </div>
+  </div>
+</section>
+
+<!-- ══════════ FULL MOCK ══════════ -->
+<section id="v-mock" class="hidden">
+  <h2 class="vtitle">Full mock</h2>
+  <div id="mock-body"></div>
+</section>
+
+<!-- ══════════ DEADLINES ══════════ (the list itself is data/deadlines.js) -->
+<section id="v-deadlines" class="hidden">
+  <h2 class="vtitle">Deadlines</h2>
+  <div class="tabs" id="dl-kinds" role="group" aria-label="Program type"></div>
+  <div class="filters">
+    <input type="text" id="dl-find" placeholder="Find a school" aria-label="Find a school">
+    <select id="dl-region" aria-label="Region"><option value="">All regions</option></select>
+  </div>
+  <p class="mini" id="dl-note"></p>
+  <div id="dl-list"></div>
+</section>
+
+<!-- ══════════ GUIDE ══════════ -->
+<section id="v-guide" class="hidden">
+  <h2 class="vtitle">Guide</h2>
+  <div class="guide">
+    <p class="lead">New here? Start with one short quiz. OG-Prep marks it, saves your mistakes and shows you what to practise next.</p>
+    <div class="home-act"><button class="btn" id="guide-tour">Take the one-minute tour</button></div>
+    <div class="card"><h3>Your first day</h3><ol>
+      <li>Open <b>Home</b> and press <b>Practise Quant</b>, <b>Verbal</b> or <b>DI</b>.</li>
+      <li>Set 10 questions and 20 minutes. Press <b>Begin section</b>.</li>
+      <li>When you finish, read the explanation for each wrong answer.</li>
+      <li>Open <b>Errors</b> the next day and press <b>Quiz these questions</b>.</li></ol></div>
+    <div class="card"><h3>What is on the GMAT</h3><dl>
+      <dt>Quant</dt><dd>21 problem-solving questions in 45 minutes. No calculator.</dd>
+      <dt>Verbal</dt><dd>23 questions in 45 minutes: reading comprehension and critical reasoning.</dd>
+      <dt>Data Insights (DI)</dt><dd>20 questions in 45 minutes. OG-Prep has data sufficiency and two-part analysis.</dd></dl></div>
+    <div class="card"><h3>What each page does</h3><dl>
+      <dt>Full mock</dt><dd>All three sections under test rules. Keep it for when you have practised each section.</dd>
+      <dt>Errors</dt><dd>Every question you got wrong. Use the tabs to see all of them, or only Quant, Verbal or DI. A mistake shows as fixed once you answer it right.</dd>
+      <dt>History</dt><dd>Every quiz you have taken. Press one to open its full report.</dd>
+      <dt>Analytics</dt><dd>Your accuracy, your pace, and your weakest and slowest topics.</dd>
+      <dt>Ask AI</dt><dd>Questions and answers about your own practice. See the two ways to use it below.</dd>
+      <dt>Deadlines</dt><dd>Application dates for business schools. Press <b>Add to my list</b> to follow the ones you want.</dd></dl></div>
+    <div class="card"><h3>Get suggestions from AI</h3><p>AI can read your practice history and tell you what to work on. It is optional, and you can choose how.</p><dl>
+      <dt>Use your own API key</dt><dd>Open <b>Ask AI</b>, paste an Anthropic API key and press <b>Save key</b>. Then ask your questions on the page. You get a key from <a href="https://console.anthropic.com/" target="_blank" rel="noopener">your Anthropic account</a>, and Anthropic charges you for what you use. Add it only on your own device. <b>Remove my key</b> deletes it from this browser.</dd>
+      <dt>Use any AI, without a key</dt><dd>Open <b>Ask AI</b> and press <b>Download my progress</b>. You get a JSON file. Upload it to the AI you already use, such as Claude or ChatGPT, and ask what to practise next. The file has your results, times, topics and notes. It does not have the questions.</dd></dl></div>
+    <div class="card"><h3>How to read the bubbles</h3><p class="keys"><span><i class="bub r"></i>Right</span><span><i class="bub w"></i>Wrong</span><span><i class="bub"></i>Not tried</span></p></div>
+    <div class="card"><h3>Keyboard</h3><p><kbd>A</kbd> to <kbd>E</kbd> picks an answer. <kbd>←</kbd> and <kbd>→</kbd> move between questions. <kbd>F</kbd> flags a question. <kbd>Esc</kbd> closes a window.</p></div>
+    <div class="card"><h3>Your data</h3><p>Your quizzes are saved only in this browser. If you clear the browser or change device, they are gone. Open the menu with three dots and press <b>Back up my progress</b> to keep a copy. <b>Restore a backup</b> brings it back.</p>
+</div>
+    <div class="card"><h3>Privacy</h3><p>OG-Prep uses no cookies and shows no ads. Your answers and scores stay in this browser. If you add a key and use <b>Ask AI</b>, your messages and your full practice history go to Anthropic.</p>
+      <div class="hidden" id="guide-track"><p>This site uses Umami to count visits and button presses, so its owner can see what is useful. Umami gets what most websites get: the page you open, the page you came from, your language, screen size, browser and internet address. If you said where you found this site, it gets that answer too. It does not get your name, quiz answers or scores.</p>
+      <p><label class="check"><input type="checkbox" id="no-count"> Do not count my visits</label></p></div></div>
+    <p class="mini">Question text was copied from Official Guide books and checked against the pages. Answers, difficulty and topics come from the books' own keys and indexes. GMAT is a trademark of GMAC, which has no link with OG-Prep.</p>
+  </div>
+</section>
+
+<!-- ══════════ ABOUT ══════════ (the end of every page; hidden during a quiz) -->
+<footer id="about"><div>
+  <h2>About me</h2>
+  <p>Hi, I'm Samyukth Bitra, and I made OG-Prep. I'm a project manager at Strategy M, and I hope to start my master's in management in 2027. I'd like to connect with people who build with AI and are interested in entrepreneurship. If that's you, say hello.</p>
+  <ul>
+    <li><a href="https://www.linkedin.com/in/samyukth-bitra" target="_blank" rel="me noopener"><b>LinkedIn</b>samyukth-bitra</a></li>
+    <li><a href="https://www.instagram.com/samyukth_77/" target="_blank" rel="me noopener"><b>Instagram</b>@samyukth_77</a></li>
+    <li><a href="https://x.com/BitraSamyukth" target="_blank" rel="me noopener"><b>X</b>@BitraSamyukth</a></li>
+  </ul>
+</div></footer>
+
+</main>
+
+<!-- ══════════ BOTTOM BAR ══════════ -->
+<div id="bottombar">
+  <button class="bb-btn hidden" id="bb-pause">❚❚ Pause</button>
+  <button class="bb-btn hidden" id="bb-end">End Section</button>
+  <button class="bb-btn hidden" id="bb-quit">Stop this mock</button>
+  <span class="spacer"></span>
+  <button class="bb-btn hidden" id="bb-home"><i class="bub"></i>Home</button>
+  <button class="bb-btn hidden" id="bb-errors"><i class="bub"></i>Errors</button>
+  <button class="bb-btn hidden" id="bb-history"><i class="bub"></i>History</button>
+  <button class="bb-btn hidden" id="bb-analytics"><i class="bub"></i>Analytics</button>
+  <button class="bb-btn hidden" id="bb-ask"><i class="bub"></i>Ask AI</button>
+  <button class="bb-btn hidden" id="bb-deadlines"><i class="bub"></i>Deadlines</button>
+  <span class="spacer"></span>
+  <button class="bb-btn hidden" id="bb-start"><i class="bub"></i>Start a quiz</button>
+  <button class="bb-btn hidden" id="bb-begin">Begin Section <span class="bb-circ">→</span></button>
+  <button class="bb-btn hidden" id="bb-prev">← Previous</button>
+  <button class="bb-btn hidden" id="bb-next">Next <span class="bb-circ">→</span></button>
+  <button class="bb-btn hidden" id="bb-review">☰ Review</button>
+  <button class="bb-btn hidden" id="bb-return">← Return to Question</button>
+  <button class="bb-btn hidden" id="bb-submit">Submit Section <span class="bb-circ">✓</span></button>
+</div>
+
+<div id="pause-overlay" class="hidden">
+  <h2>Section paused</h2><div class="mini">The timer is stopped. Questions are hidden, just like the real exam.</div>
+  <button class="btn" id="bb-resume">Resume Section</button>
+</div>
+
+<div id="modal" class="hidden"><div class="mbox">
+  <div class="mhead"><b id="m-title"></b><span class="chip" id="m-chips"></span><span id="m-nav" class="hidden"><button id="m-prev" aria-label="Previous question" title="Previous question (←)">‹</button><button id="m-next" aria-label="Next question" title="Next question (→)">›</button></span><button id="m-close" aria-label="Close">✕</button></div>
+  <div id="m-body"></div>
+</div></div>
+
+<input type="file" id="import-file" accept=".json" class="hidden">
+
+<script>
+/* cache-proof bank load: the bank is regenerated by extract.py, and a stale
+   cached copy silently breaks the portal — bust it on every load (local file, cheap) */
+document.write('<script src="bank/questions.js?v=' + Date.now() + '"><\/script>');
+/* question and passage text: the books' words, checked by eye. Lives outside questions.js,
+   which extract.py rewrites */
+document.write('<script src="bank/text.js?v=' + Date.now() + '"><\/script>');
+document.write('<script src="bank/expl.js?v=' + Date.now() + '"><\/script>');
+/* per-question topic, read off each book's back-of-book Question Index — also
+   outside questions.js because extract.py rewrites that */
+document.write('<script src="bank/concepts.js?v=' + Date.now() + '"><\/script>');
+</script>
+<script src="data/deadlines.js"></script>
+<script src="ui/app.js"></script>
+
+<!-- vendored locally so the app stays offline (this workspace's rule: no CDN) -->
+<script src="vendor/three.min.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/SplitText.min.js"></script>
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/confetti.js"></script>
+<script>UI.boot();</script>
+</body>
+</html>
